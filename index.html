@@ -1,0 +1,582 @@
+<!DOCTYPE html>  <html lang="bn">  
+<head>  <meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>History Mock Test</title>  <style>  
+  
+body{  
+margin:0;  
+padding:0;  
+font-family:Arial;  
+  
+background-image:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f');  
+  
+background-size:cover;  
+  
+background-position:center;  
+  
+background-repeat:no-repeat;  
+  
+background-attachment:fixed;  
+}  
+  
+.start-screen,  
+.quiz-screen,  
+.result-screen{  
+width:90%;  
+max-width:600px;  
+margin:auto;  
+margin-top:40px;  
+background:white;  
+padding:25px;  
+border-radius:15px;  
+box-shadow:0 0 15px rgba(0,0,0,0.2);  
+}  
+  
+h1{  
+text-align:center;  
+color:#0d47a1;  
+}  
+  
+input{  
+width:100%;  
+padding:12px;  
+font-size:18px;  
+margin-top:20px;  
+border:2px solid #ccc;  
+border-radius:8px;  
+box-sizing:border-box;  
+}  
+  
+button{  
+width:100%;  
+padding:14px;  
+font-size:18px;  
+background:#0d47a1;  
+color:white;  
+border:none;  
+border-radius:8px;  
+margin-top:20px;  
+cursor:pointer;  
+}  
+  
+.question{  
+font-size:22px;  
+font-weight:bold;  
+margin-top:20px;  
+}  
+  
+.option{  
+background:#e3f2fd;  
+padding:12px;  
+margin-top:10px;  
+border-radius:8px;  
+cursor:pointer;  
+font-size:18px;  
+}  
+  
+.option:hover{  
+background:#bbdefb;  
+}  
+  
+.timer{  
+text-align:right;  
+font-size:20px;  
+font-weight:bold;  
+color:red;  
+}  
+  
+.hide{  
+display:none;  
+}  
+  
+.result-screen h2{  
+text-align:center;  
+color:green;  
+}  
+  
+</style>  </head>  <body>  <div class="start-screen" id="startScreen">  <h1>History Mock Test</h1>  <p style="text-align:center;">  
+Professional Competitive Exam Mock Test  
+</p>  <input type="text" id="name" placeholder="Enter Your Full Name">  <button onclick="startTest()">  
+Start Mock Test  
+</button>  </div>  <div class="quiz-screen hide" id="quizScreen">  <div class="timer">  
+Time Left: <span id="time">20:00</span>
+</div>  <div class="question" id="question">  
+Question Here  
+</div>  <div id="options"></div>  <div style="display:flex; gap:10px;">  <button onclick="previousQuestion()">  
+Previous  
+</button>  <button onclick="saveQuestion()">  
+Save & Next  
+</button>  <button onclick="showResult()">  
+Submit  
+</button>  </div>  </div>  <div class="result-screen hide" id="resultScreen">  <h1>Result</h1>  <h2 id="finalResult"></h2>  </div>  <script>  
+  
+let currentQuestion = 0;  
+let score = 0;  
+let userAnswers = [];  
+let selectedAnswer = "";
+let timeLeft = 1200;  
+  
+const questions = [  
+  
+{  
+q:"সবচেয়ে প্রাচীন মানব জীবাশ্ম কোথায় পাওয়া গেছে?",  
+options:["আফ্রিকা","চীন","ভারত","ইউরোপ"],  
+answer:"আফ্রিকা"  
+},  
+  
+{  
+q:"মানুষের সাংস্কৃতিক ইতিহাস কোন ড্যানিশ ঐতিহাসিক কত সালে বর্ণনা করেন?",  
+options:["থমসেন, 1836","ডারউইন, 1859","মরগ্যান, 1870","ম্যাক্সমুলার, 1860"],  
+answer:"থমসেন, 1836"  
+},  
+  
+{  
+q:"'প্রাচীন প্রস্তর যুগ' শব্দটি কোন প্রত্নতত্ত্ববিদ গঠন করেন এবং কত সালে?",  
+options:["জন লাবক, 1865","থমসেন, 1836","মরগ্যান, 1877","ডারউইন, 1859"],  
+answer:"জন লাবক, 1865"  
+},  
+  
+{  
+q:"ভারতে প্রাচীন প্রস্তর যুগের নিদর্শন প্রথম আবিষ্কার করেন কে এবং কত সালে?",  
+options:["রবার্ট ব্রুস ফুট, 1863","জন মার্শাল, 1921","কানিংহাম, 1871","ডেয়ার, 1857"],  
+answer:"রবার্ট ব্রুস ফুট, 1863"  
+},  
+  
+{  
+q:"প্রাচীন প্রস্তর যুগ কটি পর্যায়ে বিভক্ত?",  
+options:["দুই","তিন","চার","পাঁচ"],  
+answer:"তিন"  
+},  
+  
+{  
+q:"প্রাচীন প্রস্তর যুগের প্রধান অস্ত্রগুলি কী ছিল?",  
+options:["লোহার তলোয়ার","পাথরের হাতিয়ার","বন্দুক","তামার বর্শা"],  
+answer:"পাথরের হাতিয়ার"  
+},  
+  
+{  
+q:"প্রাচীন প্রস্তর যুগের অস্ত্রগুলি কোন উপকরণ দিয়ে তৈরি হত?",  
+options:["লোহা","তামা","পাথর","ব্রোঞ্জ"],  
+answer:"পাথর"  
+},  
+  
+{  
+q:"1867 সালে বিন্ধ্য পর্বত থেকে মাইক্রোলিথ কে আবিষ্কার করেন?",  
+options:["ককবার্ন","ব্রুস ফুট","মার্শাল","থমসেন"],  
+answer:"ককবার্ন"  
+},  
+  
+{  
+q:"মধ্য প্রস্তর যুগে কোন পশু গৃহপালিত হিসেবে পালন করা হত?",  
+options:["ঘোড়া","কুকুর","হাতি","উট"],  
+answer:"কুকুর"  
+},  
+  
+{  
+q:"ভীমবেটকা গুহা কত সালে World Heritage List-এ অন্তর্ভুক্ত হয়?",  
+options:["2003","1999","2001","2010"],  
+answer:"2003"  
+},  
+  
+{  
+q:"মধ্য প্রস্তর যুগের মানুষ প্রথম দিকে কী চাষ করত?",  
+options:["ধান","গম","যব","ডাল"],  
+answer:"যব"  
+},  
+  
+{  
+q:"1957 সালে ভীমবেটকা গুহা আবিষ্কার করেন কে?",  
+options:["বিষ্ণু শ্রীধর ওয়াকাঙ্কর","রাখালদাস বন্দ্যোপাধ্যায়","জন মার্শাল","কানিংহাম"],  
+answer:"বিষ্ণু শ্রীধর ওয়াকাঙ্কর"  
+},  
+  
+{  
+q:"নব্য প্রস্তর যুগের বৈশিষ্ট্য কে বর্ণনা করেন?",  
+options:["গর্ডন চাইল্ড","থমসেন","ডারউইন","মার্শাল"],  
+answer:"গর্ডন চাইল্ড"  
+},  
+  
+{  
+q:"1860 সালে উত্তরপ্রদেশে নব্য প্রস্তর যুগের অস্ত্র সংক্রান্ত তথ্য কে আবিষ্কার করেন?",  
+options:["লিডেল","লেকিয়ার","ব্রুস ফুট","কানিংহাম"],  
+answer:"লেকিয়ার"  
+},  
+  
+{  
+q:"সবচেয়ে পুরনো নব্য প্রস্তর যুগের স্থান কোনটি?",  
+options:["মেহেরগড়","হরপ্পা","মহেঞ্জোদাড়ো","কালিবঙ্গান"],  
+answer:"মেহেরগড়"  
+},  
+  
+{  
+q:"বিশ্বের সর্বপ্রথম তুলোর চাষ কোথায় হয়?",  
+options:["মিশর","ভারত","চীন","মেসোপটেমিয়া"],  
+answer:"ভারত"  
+},  
+  
+{  
+q:"নব্য প্রস্তর যুগের কোন জেলা ধান চাষের জন্য বিখ্যাত ছিল?",  
+options:["বুর্জাহোম","বেলান উপত্যকা","চিরাঁদ","মেহেরগড়"],  
+answer:"বেলান উপত্যকা"  
+},  
+  
+{  
+q:"নব্য প্রস্তর যুগের কোথাকার মানুষ সর্বপ্রথম কৃষিকাজ ও পশুপালন শুরু করেছিল?",  
+options:["মেহেরগড়","হরপ্পা","লোথাল","রোপার"],  
+answer:"মেহেরগড়"  
+},  
+  
+{  
+q:"কোথায় পোষা কুকুরকে তার মনিবের সঙ্গে কবর দেওয়া হত?",  
+options:["বুর্জাহোম","হরপ্পা","কালিবঙ্গান","লোথাল"],  
+answer:"বুর্জাহোম"  
+},  
+  
+{  
+q:"কোন যুগকে তাম্র প্রস্তর যুগ বলা হয়?",  
+options:["Chalcolithic Age","Neolithic Age","Iron Age","Paleolithic Age"],  
+answer:"Chalcolithic Age"  
+},  
+  
+{  
+q:"প্রথম রং করা মৃতপাত্র কারা ব্যবহার করত?",  
+options:["নব্য প্রস্তর যুগের মানুষ","তাম্র প্রস্তর যুগের মানুষ","আর্যরা","মৌর্যরা"],  
+answer:"তাম্র প্রস্তর যুগের মানুষ"  
+},  
+  
+{  
+q:"কোন সভ্যতার মানুষ ব্রোঞ্জ তৈরি করতে জানত?",  
+options:["সিন্ধু সভ্যতা","বৈদিক সভ্যতা","গুপ্ত সভ্যতা","মৌর্য সভ্যতা"],  
+answer:"সিন্ধু সভ্যতা"  
+},  
+  
+{  
+q:"সবচেয়ে বৃহত্তম তামার সঞ্চয়গার কোথায় পাওয়া গেছে?",  
+options:["রাজস্থান","বিহার","গুজরাট","পাঞ্জাব"],  
+answer:"রাজস্থান"  
+},  
+  
+{  
+q:"BRW মৃৎশিল্প কবে আবিষ্কৃত হয়?",  
+options:["1946","1953","1960","1971"],  
+answer:"1953"  
+},  
+  
+{  
+q:"কোন যুগকে নব্য প্রস্তর যুগের বিপ্লব বলা হয়?",  
+options:["কৃষি বিপ্লব","শিল্প বিপ্লব","বাণিজ্য বিপ্লব","ধর্মীয় বিপ্লব"],  
+answer:"কৃষি বিপ্লব"  
+},  
+  
+{  
+q:"বিশ্বের প্রাচীনতম সভ্যতার ধ্বংসাবশেষ প্রথম আবিষ্কার করেন কে?",  
+options:["জন মার্শাল","রাখালদাস বন্দ্যোপাধ্যায়","চার্লস ম্যাসন","কানিংহাম"],  
+answer:"চার্লস ম্যাসন"  
+},  
+  
+{  
+q:"সিন্ধু সভ্যতার প্রথম কেন্দ্র কে আবিষ্কার করেন?",  
+options:["দয়ারাম সাহানি","রাখালদাস বন্দ্যোপাধ্যায়","জন মার্শাল","ব্রুস ফুট"],  
+answer:"দয়ারাম সাহানি"  
+},  
+  
+{  
+q:"সিন্ধু সভ্যতার প্রথম কেন্দ্র কোন জেলায় আবিষ্কৃত হয়?",  
+options:["মন্টগোমারি","লাহোর","সিন্ধ","গুজরাট"],  
+answer:"মন্টগোমারি"  
+},  
+  
+{  
+q:"বিশ্বের প্রাচীনতম সভ্যতার মধ্যে সবচেয়ে প্রাচীন কোনটি?",  
+options:["মিশরীয় সভ্যতা","মেসোপটেমীয় সভ্যতা","সিন্ধু সভ্যতা","চীনা সভ্যতা"],  
+answer:"মেসোপটেমীয় সভ্যতা"  
+},  
+  
+{  
+q:"রোদে পোড়ানো ইটের তৈরি বাড়ি কোথায় পাওয়া গেছে?",  
+options:["মহেঞ্জোদাড়ো","হরপ্পা","কালিবঙ্গান","লোথাল"],  
+answer:"মহেঞ্জোদাড়ো"  
+},  
+  
+{  
+q:"সুতি বস্ত্রের জন্য কোন সভ্যতা বিখ্যাত ছিল?",  
+options:["সিন্ধু সভ্যতা","আর্য সভ্যতা","গুপ্ত যুগ","মৌর্য যুগ"],  
+answer:"সিন্ধু সভ্যতা"  
+},  
+  
+{  
+q:"হরপ্পা সভ্যতার প্রধান দেবতা কে ছিলেন?",  
+options:["শিব","বিষ্ণু","ইন্দ্র","অগ্নি"],  
+answer:"শিব"  
+},  
+  
+{  
+q:"কোথায় আগুনকে দেবতা হিসেবে পূজার প্রমাণ পাওয়া গেছে?",  
+options:["কালিবঙ্গান","লোথাল","হরপ্পা","রোপার"],  
+answer:"কালিবঙ্গান"  
+},  
+  
+{  
+q:"হরপ্পা সভ্যতা কোন নদীর তীরে অবস্থিত?",  
+options:["সিন্ধু নদ","গঙ্গা নদ","যমুনা নদ","ব্রহ্মপুত্র নদ"],  
+answer:"সিন্ধু নদ"  
+},  
+  
+{  
+q:"কাকে সিন্ধুর ম্যানচেস্টার বলা হয়?",  
+options:["মহেঞ্জোদাড়ো","লোথাল","হরপ্পা","কালিবঙ্গান"],  
+answer:"লোথাল"  
+},  
+  
+{  
+q:"আলমগীরপুর কোন নদীর তীরে অবস্থিত?",  
+options:["হিন্দন নদ","গঙ্গা নদ","রবি নদ","সিন্ধু নদ"],  
+answer:"হিন্দন নদ"  
+},  
+  
+{  
+q:"কৃষিকাজে ব্যবহৃত কাঠের লাঙল কোথায় পাওয়া গেছে?",  
+options:["কালিবঙ্গান","হরপ্পা","লোথাল","রোপার"],  
+answer:"কালিবঙ্গান"  
+},  
+  
+{  
+q:"কোন সভ্যতার মানুষ প্রথম তুলার চাষ করত?",  
+options:["সিন্ধু সভ্যতা","বৈদিক সভ্যতা","মিশরীয় সভ্যতা","চীনা সভ্যতা"],  
+answer:"সিন্ধু সভ্যতা"  
+},  
+  
+{  
+q:"গিরনারে কৃত্রিম জলাধার কত খ্রিস্টপূর্বাব্দে নির্মিত হয়?",  
+options:["300 খ্রিস্টপূর্বাব্দে","250 খ্রিস্টপূর্বাব্দে","400 খ্রিস্টপূর্বাব্দে","150 খ্রিস্টপূর্বাব্দে"],  
+answer:"300 খ্রিস্টপূর্বাব্দে"  
+},  
+  
+{  
+q:"সিন্ধু সভ্যতার সবচেয়ে বড় শহর কোনটি?",  
+options:["মহেঞ্জোদাড়ো","হরপ্পা","লোথাল","কালিবঙ্গান"],  
+answer:"মহেঞ্জোদাড়ো"  
+},  
+  
+{  
+q:"ভারতে সিন্ধু সভ্যতার সবচেয়ে বড় শহর কোনটি?",  
+options:["রাখিগড","লোথাল","কালিবঙ্গান","ধোলাভিরা"],  
+answer:"রাখিগড়ি"  
+}  
+  
+];  
+  
+function startTest(){  
+  
+let name = document.getElementById("name").value;  
+  
+if(name==""){  
+alert("Please Enter Full Name");  
+return;  
+}  
+  
+document.getElementById("startScreen").classList.add("hide");  
+  
+document.getElementById("quizScreen").classList.remove("hide");  
+  
+loadQuestion();  
+  
+startTimer();  
+  
+}  
+  
+function startTimer(){
+
+let timer = setInterval(function(){
+
+timeLeft--;
+
+let minutes = Math.floor(timeLeft / 60);
+
+let seconds = timeLeft % 60;
+
+seconds = seconds < 10 ? "0" + seconds : seconds;
+
+document.getElementById("time").innerText =
+minutes + ":" + seconds;
+
+if(timeLeft <= 0){
+
+clearInterval(timer);
+
+showResult();
+
+}
+
+},1000);
+
+}
+function loadQuestion(){
+
+let q = questions[currentQuestion];
+
+document.getElementById("question").innerText =
+(currentQuestion + 1) + ". " + q.q;
+
+let optionsHtml = "";
+
+q.options.forEach(option => {
+
+optionsHtml += `
+<div class="option"
+onclick="selectAnswer(this, '${option}')">
+${option}
+</div>
+`;
+
+});
+
+document.getElementById("options").innerHTML = optionsHtml;
+
+selectedAnswer = userAnswers[currentQuestion] || "";
+
+if(selectedAnswer != ""){
+
+let allOptions = document.querySelectorAll(".option");
+
+allOptions.forEach(opt => {
+
+if(opt.innerText == selectedAnswer){
+
+opt.style.background = "#90caf9";
+
+}
+
+});
+
+}
+
+}
+  
+function selectAnswer(element, answer){  
+  
+selectedAnswer = answer;  
+  
+let allOptions = document.querySelectorAll(".option");  
+  
+allOptions.forEach(opt=>{  
+opt.style.background="#e3f2fd";  
+});  
+  
+element.style.background="#90caf9";  
+  
+}  
+  
+function saveQuestion(){
+
+if(selectedAnswer == questions[currentQuestion].answer){
+
+score++;
+
+}else if(selectedAnswer != ""){
+
+score = score - 0.25;
+
+}
+
+userAnswers[currentQuestion] = selectedAnswer;
+
+currentQuestion++;
+
+selectedAnswer = "";
+
+if(currentQuestion < questions.length){
+
+loadQuestion();
+
+}else{
+
+showResult();
+
+}
+
+}
+
+function previousQuestion(){
+
+if(currentQuestion > 0){
+
+currentQuestion--;
+
+loadQuestion();
+
+}
+
+}
+
+function showResult(){
+
+document.getElementById("quizScreen").classList.add("hide");
+
+document.getElementById("resultScreen").classList.remove("hide");
+
+let total = questions.length;
+
+let resultHTML = `
+<h2>${document.getElementById("name").value}</h2>
+
+<p>Total Questions: ${total}</p>
+
+<p>Final Score: ${score}</p>
+
+<hr>
+`;
+
+questions.forEach((q,index)=>{
+
+let userAns = userAnswers[index];
+
+let correct = q.answer;
+
+let color = "";
+
+if(userAns == correct){
+
+color = "green";
+
+}else if(userAns == undefined || userAns==""){
+
+color = "orange";
+
+userAns = "Not Answered";
+
+}else{
+
+color = "red";
+
+}
+
+resultHTML += `
+<div style="margin-top:20px;padding:10px;border:1px solid #ccc;border-radius:10px;">
+
+<p><b>Q${index+1}. ${q.q}</b></p>
+
+<p>Your Answer:
+<span style="color:${color};">
+${userAns}
+</span>
+</p>
+
+<p>Correct Answer:
+<span style="color:green;">
+${correct}
+</span>
+</p>
+
+</div>
+`;
+
+});
+
+document.getElementById("finalResult").innerHTML =
+resultHTML;
+
+}
+</script>
+
+</body>
+</html>
